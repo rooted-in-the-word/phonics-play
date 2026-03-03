@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PhonicsPlay — 아이 맞춤형 파닉스 학습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pp:#4f6ef7;--ps:#7c3aed;--kp:#ff6b35;--ks:#ffd60a;
+  --green:#22c55e;--red:#ef4444;--white:#fff;--gray:#64748b;
+  --lg:#f1f5f9;--sh:0 4px 24px rgba(0,0,0,.08);--shl:0 8px 40px rgba(0,0,0,.14);
+  --r:20px;--rs:12px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR','Nunito',sans-serif;background:#f0f4ff;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+#appHeader{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(79,110,247,.12);height:64px}
+.header-inner{max-width:1200px;margin:0 auto;height:100%;padding:0 24px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{font-size:28px}
+.logo-text{font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;background:linear-gradient(135deg,var(--pp),var(--ps));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mode-toggle-wrap{display:flex;background:var(--lg);border-radius:50px;padding:4px;gap:4px;margin:0 auto}
+.mode-btn{padding:8px 20px;border-radius:50px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;color:var(--gray);background:transparent;font-family:'Noto Sans KR',sans-serif}
+.mode-btn.active{background:var(--white);color:var(--pp);box-shadow:0 2px 8px rgba(79,110,247,.2)}
+.credit-badge{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ffd700,#ff9f43);color:#7c5200;padding:6px 14px;border-radius:50px;font-weight:700;font-size:13px;white-space:nowrap}
+
+/* UTILITY */
+.hidden{display:none!important}
+.mode-screen{display:none;padding-top:64px;min-height:100vh}
+.mode-screen.active{display:block}
+.kid-bg{background:linear-gradient(160deg,#fff8e7 0%,#ffecd2 50%,#fff0f6 100%)}
+
+/* LANDING */
+.landing-section{max-width:1200px;margin:0 auto;padding:60px 32px 80px;display:flex;align-items:center;gap:60px;min-height:calc(100vh - 64px)}
+.landing-content{flex:1}
+.landing-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ede9fe,#dbeafe);color:var(--ps);padding:6px 16px;border-radius:50px;font-size:13px;font-weight:700;margin-bottom:24px}
+.landing-title{font-size:48px;font-weight:900;line-height:1.25;color:#1e293b;margin-bottom:20px;font-family:'Nunito','Noto Sans KR',sans-serif}
+.landing-title .hl{background:linear-gradient(135deg,var(--pp),var(--ps));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.landing-desc{font-size:17px;color:var(--gray);line-height:1.8;margin-bottom:40px}
+.landing-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:40px}
+.step-pill{display:flex;align-items:center;gap:8px;background:var(--white);border:2px solid #e0e7ff;padding:8px 16px;border-radius:50px;font-size:13px;font-weight:600;color:var(--pp)}
+.step-pill span{width:22px;height:22px;border-radius:50%;background:var(--pp);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.step-arrow{color:#a5b4fc;font-size:18px;font-weight:700}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--pp),var(--ps));color:#fff;padding:14px 32px;border-radius:50px;border:none;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(79,110,247,.35);transition:all .3s;font-family:'Noto Sans KR',sans-serif}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(79,110,247,.45)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:var(--white);color:var(--pp);border:2px solid var(--pp);padding:12px 28px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;font-family:'Noto Sans KR',sans-serif}
+.btn-secondary:hover{background:var(--pp);color:#fff}
+.landing-visual{flex:0 0 420px;position:relative;display:flex;align-items:center;justify-content:center;height:420px}
+.floating-characters{position:absolute;width:100%;height:100%}
+.char-bubble{position:absolute;font-size:36px;background:#fff;border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);animation:floatY 4s ease-in-out infinite}
+.c1{top:5%;left:5%;animation-delay:0s}.c2{top:5%;right:5%;animation-delay:.8s}.c3{top:35%;left:0;animation-delay:1.2s}.c4{top:35%;right:0;animation-delay:.4s}.c5{bottom:15%;left:10%;animation-delay:1.6s}.c6{bottom:15%;right:10%;animation-delay:2s}
+.main-char-display{font-size:120px;z-index:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.12));animation:pulseAnim 3s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes pulseAnim{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* ONBOARDING CHAT */
+.onboarding-section{padding:24px 16px 80px}
+.onboarding-container{max-width:720px;margin:0 auto;background:#fff;border-radius:var(--r);box-shadow:var(--shl);overflow:hidden}
+.onboarding-header{padding:20px 24px;background:linear-gradient(135deg,var(--pp),var(--ps));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.agent-avatar{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.agent-name{color:#fff;font-weight:700;font-size:15px}
+.agent-status{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.8);font-size:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:blinkAnim 2s infinite}
+@keyframes blinkAnim{0%,100%{opacity:1}50%{opacity:.4}}
+.progress-wrap{margin-left:auto;min-width:160px}
+.progress-label{color:rgba(255,255,255,.85);font-size:12px;margin-bottom:4px;font-weight:600}
+.progress-bar{height:8px;background:rgba(255,255,255,.25);border-radius:50px;overflow:hidden}
+.progress-fill{height:100%;background:#4ade80;border-radius:50px;width:0%;transition:width .5s ease}
+.chat-window{height:400px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.chat-window::-webkit-scrollbar{width:6px}
+.chat-window::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:3px}
+.msg-wrap{display:flex;gap:10px;align-items:flex-end}
+.msg-wrap.user{flex-direction:row-reverse}
+.msg-avatar{width:34px;height:34px;border-radius:50%;background:var(--lg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.msg-bubble{max-width:75%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.msg-wrap.bot .msg-bubble{background:var(--lg);color:#1e293b;border-bottom-left-radius:4px}
+.msg-wrap.user .msg-bubble{background:linear-gradient(135deg,var(--pp),var(--ps));color:#fff;border-bottom-right-radius:4px}
+.typing-indicator{display:flex;gap:4px;padding:8px 4px}
+.typing-indicator span{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:typingAnim 1.2s infinite}
+.typing-indicator span:nth-child(2){animation-delay:.2s}
+.typing-indicator span:nth-child(3){animation-delay:.4s}
+@keyframes typingAnim{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+.quick-btns{display:flex;flex-wrap:wrap;gap:8px;padding:8px 20px}
+.quick-btn{padding:7px 16px;border-radius:50px;border:2px solid var(--pp);background:#fff;color:var(--pp);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+.quick-btn:hover{background:var(--pp);color:#fff}
+.chat-input-area{padding:12px 20px 20px;border-top:1px solid #f1f5f9}
+.input-row{display:flex;gap:10px}
+.input-row input{flex:1;padding:12px 18px;border-radius:50px;border:2px solid #e2e8f0;font-size:14px;outline:none;transition:border-color .2s;font-family:'Noto Sans KR',sans-serif}
+.input-row input:focus{border-color:var(--pp)}
+.send-btn{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pp),var(--ps));border:none;color:#fff;font-size:16px;cursor:pointer;transition:transform .2s;flex-shrink:0}
+.send-btn:hover{transform:scale(1.08)}
+
+/* KID — CHAR SELECT */
+.kid-section{padding:24px 20px 80px}
+.kid-header-text{text-align:center;margin-bottom:36px}
+.kid-header-text h2{font-size:36px;font-weight:900;color:#1e293b;font-family:'Nunito',sans-serif;margin-bottom:8px}
+.kid-header-text p{font-size:18px;color:var(--gray)}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px;max-width:860px;margin:0 auto}
+.char-card{background:#fff;border-radius:var(--r);padding:28px 16px;text-align:center;cursor:pointer;border:3px solid transparent;box-shadow:var(--sh);transition:all .3s;position:relative;overflow:hidden}
+.char-card:hover{transform:translateY(-6px);box-shadow:var(--shl)}
+.char-card.selected{border-color:var(--pp)}
+.char-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;background:var(--pp);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.char-emoji{font-size:56px;margin-bottom:10px;display:block}
+.char-name{font-weight:800;font-size:16px;color:#1e293b;margin-bottom:4px;font-family:'Nunito',sans-serif}
+.char-desc{font-size:12px;color:var(--gray)}
+
+/* KID — LEARNING */
+.learning-layout{max-width:1100px;margin:0 auto;display:flex;gap:24px;align-items:flex-start}
+.bot-panel{flex:0 0 240px;text-align:center;position:sticky;top:80px}
+.bot-character{font-size:96px;display:block;margin-bottom:8px;animation:bounceAnim 2.5s ease-in-out infinite}
+@keyframes bounceAnim{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bot-name{font-size:18px;font-weight:800;color:#1e293b;margin-bottom:14px;font-family:'Nunito',sans-serif}
+.speech-bubble{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:var(--sh);position:relative;margin:0 8px 16px;text-align:left}
+.speech-bubble::before{content:'';position:absolute;top:-10px;left:24px;border:10px solid transparent;border-bottom-color:#fff;border-top:0;filter:drop-shadow(0 -2px 4px rgba(0,0,0,.06))}
+#botMessage{font-size:14px;line-height:1.6;color:#334155}
+.bot-quick-actions{display:flex;flex-direction:column;gap:8px;padding:0 8px}
+.bot-action-btn{padding:10px 16px;border-radius:50px;border:2px solid var(--kp);background:#fff;color:var(--kp);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+.bot-action-btn:hover{background:var(--kp);color:#fff}
+.steps-panel{flex:1}
+.steps-nav{display:flex;gap:12px;margin-bottom:20px;justify-content:center}
+.step-dot{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:all .3s;box-shadow:var(--sh)}
+.step-dot.active{border-color:var(--kp);background:linear-gradient(135deg,#fff3e0,#ffe8d6);transform:scale(1.12)}
+.step-dot.done{border-color:var(--green);background:#f0fdf4}
+.step-content{display:none;background:#fff;border-radius:var(--r);padding:28px;box-shadow:var(--sh)}
+.step-content.active{display:block}
+.step-title{font-size:20px;font-weight:800;color:#1e293b;margin-bottom:20px;font-family:'Nunito',sans-serif}
+
+/* VIDEO */
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:var(--rs);overflow:hidden;margin-bottom:14px}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+.video-desc{text-align:center;color:var(--gray);font-size:14px;margin-bottom:14px}
+.video-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px}
+.btn-lesson{padding:8px 18px;border-radius:50px;border:2px solid #e2e8f0;background:#fff;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+.btn-lesson:hover{border-color:var(--kp);color:var(--kp)}
+.video-dots{display:flex;gap:8px}
+.video-dot{width:10px;height:10px;border-radius:50%;background:#e2e8f0;cursor:pointer;transition:all .2s}
+.video-dot.active{background:var(--kp);transform:scale(1.3)}
+.btn-next-step{display:block;width:100%;margin-top:20px;padding:14px;border-radius:50px;background:linear-gradient(135deg,var(--kp),#ff9f43);color:#fff;border:none;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(255,107,53,.35);transition:all .3s;font-family:'Noto Sans KR',sans-serif}
+.btn-next-step:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,53,.45)}
+
+/* FLASHCARD */
+.flashcard-area{perspective:1000px;margin:0 auto 20px;width:260px;height:200px}
+.flashcard{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s ease;cursor:pointer;border-radius:var(--r)}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-front,.card-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shl)}
+.card-front{background:linear-gradient(135deg,#4f6ef7,#7c3aed);color:#fff}
+.card-letter{font-size:80px;font-family:'Nunito',sans-serif;font-weight:900;line-height:1}
+.card-hint{font-size:13px;opacity:.8;margin-top:8px}
+.card-back{background:linear-gradient(135deg,#f0fdf4,#dcfce7);transform:rotateY(180deg)}
+.card-word{font-size:32px;font-weight:800;color:#166534;font-family:'Nunito',sans-serif}
+.card-sound{font-size:20px;color:#16a34a;margin-top:6px;font-style:italic}
+.flashcard-controls{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.btn-card{padding:10px 20px;border-radius:50px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+.btn-card.wrong{background:#fee2e2;color:var(--red)}
+.btn-card.flip{background:#e0e7ff;color:var(--pp)}
+.btn-card.correct{background:#dcfce7;color:#16a34a}
+.btn-card:hover{transform:scale(1.05)}
+.card-score{display:flex;justify-content:center;gap:24px;font-size:14px;color:var(--gray)}
+.card-score strong{color:#1e293b}
+
+/* TYPING */
+.typing-game{padding:8px 0}
+.typing-score-bar{display:flex;justify-content:space-between;padding:10px 16px;background:var(--lg);border-radius:var(--rs);margin-bottom:20px;font-size:15px;color:var(--gray);font-weight:600}
+.typing-score-bar strong{color:#1e293b;font-size:18px}
+.typing-word-wrap{text-align:center;margin-bottom:20px;background:linear-gradient(135deg,#f8f4ff,#ede9fe);padding:28px;border-radius:var(--r);border:3px dashed #c4b5fd}
+.typing-emoji{font-size:56px;margin-bottom:10px;display:block}
+.typing-target{font-size:40px;font-weight:900;color:#4f6ef7;font-family:'Nunito',sans-serif;letter-spacing:8px}
+.typing-feedback{font-size:18px;font-weight:700;margin-top:10px;min-height:28px}
+.typing-input{width:100%;padding:14px 20px;border-radius:50px;border:3px solid #e2e8f0;font-size:20px;font-weight:700;text-align:center;outline:none;transition:border-color .2s;font-family:'Nunito',sans-serif;letter-spacing:4px;margin-bottom:16px}
+.typing-input:focus{border-color:var(--pp)}
+.typing-keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.key-btn{width:38px;height:38px;border-radius:8px;background:#fff;border:2px solid #e2e8f0;font-size:15px;font-weight:700;color:#334155;cursor:pointer;transition:all .1s;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center}
+.key-btn:active,.key-btn.pressed{background:var(--pp);color:#fff;border-color:var(--pp);transform:scale(.92)}
+
+/* COACHING */
+.coach-chat{height:300px;overflow-y:auto;padding:16px;background:var(--lg);border-radius:var(--rs);margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.coach-chat::-webkit-scrollbar{width:4px}
+.coach-chat::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
+.coach-input-row{display:flex;gap:10px;margin-bottom:10px}
+.coach-input-row input{flex:1;padding:12px 16px;border-radius:50px;border:2px solid #e2e8f0;font-size:14px;outline:none;font-family:'Noto Sans KR',sans-serif}
+.coach-input-row input:focus{border-color:var(--kp)}
+.coach-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.coach-q-btn{padding:7px 16px;border-radius:50px;border:2px solid var(--kp);background:#fff;color:var(--kp);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+.coach-q-btn:hover{background:var(--kp);color:#fff}
+
+/* COMPLETE */
+.complete-wrap{max-width:480px;margin:60px auto 0;text-align:center;padding:20px}
+.complete-emoji{font-size:100px;margin-bottom:20px;animation:tadaAnim 1s ease infinite}
+@keyframes tadaAnim{0%{transform:scale(1) rotate(0)}10%,20%{transform:scale(.9) rotate(-8deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(8deg)}40%,60%,80%{transform:scale(1.1) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+.complete-title{font-size:36px;font-weight:900;color:#1e293b;font-family:'Nunito',sans-serif;margin-bottom:12px}
+.complete-msg{font-size:18px;color:var(--gray);margin-bottom:28px}
+.complete-stars{display:flex;justify-content:center;gap:16px;font-size:40px;margin-bottom:32px}
+.star{display:inline-block;opacity:0;animation:starPop .5s ease forwards}
+.delay1{animation-delay:.3s}.delay2{animation-delay:.6s}
+@keyframes starPop{0%{opacity:0;transform:scale(0) rotate(-20deg)}80%{transform:scale(1.3) rotate(10deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* REPORT */
+#reportMode{background:linear-gradient(160deg,#f0f4ff 0%,#faf5ff 100%)}
+.report-container{max-width:760px;margin:0 auto;padding:40px 24px 100px}
+
+/* 리포트 헤더 — 성취 배너 */
+.report-hero{
+  background:linear-gradient(135deg,var(--pp),var(--ps));
+  border-radius:var(--r);padding:36px 32px;text-align:center;
+  margin-bottom:24px;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(79,110,247,.35);
+}
+.report-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;
+  border-radius:50%;background:rgba(255,255,255,.08)}
+.report-hero::after{content:'';position:absolute;bottom:-50px;left:-30px;width:140px;height:140px;
+  border-radius:50%;background:rgba(255,255,255,.06)}
+.report-hero-emoji{font-size:64px;display:block;margin-bottom:10px;
+  animation:bounceAnim 2s ease-in-out infinite}
+.report-hero-title{font-size:28px;font-weight:900;color:#fff;
+  font-family:'Nunito',sans-serif;margin-bottom:6px}
+.report-hero-sub{font-size:15px;color:rgba(255,255,255,.85)}
+.report-hero-date{font-size:13px;color:rgba(255,255,255,.65);margin-top:8px}
+
+/* 별점 */
+.report-stars{display:flex;justify-content:center;gap:8px;margin:16px 0 0;font-size:28px}
+.report-star{opacity:0;animation:starPop .5s ease forwards}
+.report-star.d1{animation-delay:.2s}.report-star.d2{animation-delay:.4s}.report-star.d3{animation-delay:.6s}
+
+/* 아이 프로필 카드 */
+.report-profile{display:flex;align-items:center;gap:20px;
+  background:#fff;padding:20px 24px;border-radius:var(--r);
+  box-shadow:var(--sh);margin-bottom:20px}
+.report-avatar-wrap{position:relative}
+.report-avatar{font-size:56px;line-height:1}
+.report-avatar-badge{position:absolute;bottom:-4px;right:-4px;
+  background:var(--pp);color:#fff;border-radius:50%;
+  width:22px;height:22px;font-size:11px;display:flex;
+  align-items:center;justify-content:center;font-weight:800}
+.report-profile-info{flex:1}
+.report-child-name{font-size:22px;font-weight:900;color:#1e293b;font-family:'Nunito',sans-serif}
+.report-child-detail{font-size:13px;color:var(--gray);margin-top:4px;line-height:1.6}
+.report-personality-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pers-tag{padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600;
+  background:#ede9fe;color:var(--ps)}
+
+/* 성취도 점수 카드 */
+.report-score-big{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:2px solid #86efac;border-radius:var(--r);
+  padding:24px;text-align:center;margin-bottom:20px;
+  box-shadow:var(--sh);
+}
+.score-big-label{font-size:14px;color:#16a34a;font-weight:700;margin-bottom:8px}
+.score-big-number{font-size:72px;font-weight:900;color:#15803d;
+  font-family:'Nunito',sans-serif;line-height:1}
+.score-big-max{font-size:18px;color:#4ade80;font-weight:700}
+.score-big-msg{font-size:15px;color:#166534;margin-top:8px;font-weight:600}
+
+/* 4개 학습 결과 카드 */
+.report-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.report-card{background:#fff;border-radius:var(--rs);padding:20px 12px;text-align:center;
+  box-shadow:var(--sh);transition:transform .2s}
+.report-card:hover{transform:translateY(-3px)}
+.report-card.blue{border-top:4px solid #4f6ef7}
+.report-card.green{border-top:4px solid #22c55e}
+.report-card.orange{border-top:4px solid #ff9f43}
+.report-card.purple{border-top:4px solid #a855f7}
+.rc-icon{font-size:28px;margin-bottom:6px}
+.rc-label{font-size:11px;color:var(--gray);margin-bottom:6px;font-weight:600}
+.rc-value{font-size:20px;font-weight:900;color:#1e293b;font-family:'Nunito',sans-serif}
+.rc-sub{font-size:11px;color:var(--gray);margin-top:3px}
+
+/* 성취 배지 */
+.report-badges{background:#fff;border-radius:var(--r);padding:20px 24px;
+  margin-bottom:20px;box-shadow:var(--sh)}
+.report-section-title{font-size:15px;font-weight:800;color:#1e293b;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.badges-grid{display:flex;flex-wrap:wrap;gap:12px}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:var(--lg);border-radius:var(--rs);padding:12px 16px;min-width:80px}
+.badge-item.earned{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fcd34d}
+.badge-item.earned .badge-icon{filter:none}
+.badge-icon{font-size:28px;filter:grayscale(1) opacity(.4)}
+.badge-name{font-size:11px;font-weight:700;color:#64748b;text-align:center}
+.badge-item.earned .badge-name{color:#92400e}
+
+/* 학습 진행 바 */
+.report-progress-section{background:#fff;border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;box-shadow:var(--sh)}
+.prog-item{margin-bottom:14px}
+.prog-item:last-child{margin-bottom:0}
+.prog-label-row{display:flex;justify-content:space-between;
+  font-size:13px;font-weight:600;color:#475569;margin-bottom:6px}
+.prog-bar-wrap{height:10px;background:var(--lg);border-radius:50px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:50px;transition:width 1s ease;width:0%}
+.prog-bar-fill.blue{background:linear-gradient(90deg,#4f6ef7,#7c3aed)}
+.prog-bar-fill.green{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.prog-bar-fill.orange{background:linear-gradient(90deg,#ff6b35,#ff9f43)}
+.prog-bar-fill.purple{background:linear-gradient(90deg,#a855f7,#7c3aed)}
+
+/* 선생님 코멘트 */
+.report-comment-box{background:#fff;border-radius:var(--r);
+  padding:22px 24px;margin-bottom:16px;box-shadow:var(--sh);
+  border-left:4px solid var(--pp)}
+.rc-comment-title{font-size:15px;font-weight:800;color:#1e293b;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px}
+.report-comment-box p{font-size:15px;color:#475569;line-height:1.8}
+
+/* 다음 추천 */
+.report-next{background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  border-radius:var(--r);padding:20px 24px;margin-bottom:16px;
+  border:2px solid #bfdbfe;box-shadow:var(--sh)}
+.report-next p{font-size:14px;color:#1d4ed8;line-height:1.7;font-weight:500}
+
+/* 성장 기록 타임라인 */
+.report-timeline{background:#fff;border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;box-shadow:var(--sh)}
+.timeline-item{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.timeline-item:last-child{margin-bottom:0}
+.timeline-dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.timeline-dot.done{background:linear-gradient(135deg,#dcfce7,#bbf7d0)}
+.timeline-dot.skip{background:var(--lg)}
+.timeline-text{flex:1;padding-top:6px}
+.timeline-title{font-size:14px;font-weight:700;color:#1e293b}
+.timeline-desc{font-size:12px;color:var(--gray);margin-top:2px}
+
+/* 크레딧 & 공유 */
+.report-credit-info{text-align:center;padding:16px;
+  background:linear-gradient(135deg,#fef9c3,#fef3c7);
+  border-radius:var(--rs);margin-bottom:20px;
+  color:#92400e;font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.report-share-section{background:#fff;border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;box-shadow:var(--sh);text-align:center}
+.share-title{font-size:14px;color:var(--gray);margin-bottom:14px;font-weight:600}
+.share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.share-btn{padding:10px 20px;border-radius:50px;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px;font-family:'Noto Sans KR',sans-serif}
+.share-btn.kakao{background:#fee500;color:#3c1e1e}
+.share-btn.copy{background:var(--lg);color:#475569}
+.share-btn.print{background:#f0fdf4;color:#166534}
+.share-btn:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+
+.report-actions{display:flex;gap:14px;justify-content:center}
+.copied-toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  background:#1e293b;color:#fff;padding:10px 24px;border-radius:50px;
+  font-size:14px;font-weight:600;z-index:9999;opacity:0;
+  transition:opacity .3s;pointer-events:none}
+.copied-toast.show{opacity:1}
+
+@media(max-width:600px){
+  .report-cards{grid-template-columns:repeat(2,1fr)}
+  .report-actions{flex-direction:column}
+  .report-hero-title{font-size:22px}
+  .score-big-number{font-size:56px}
+}
+
+/* PIN MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:var(--r);padding:36px 32px;text-align:center;max-width:380px;width:90%;box-shadow:var(--shl);animation:slideUpAnim .3s ease}
+@keyframes slideUpAnim{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-emoji{font-size:48px;margin-bottom:12px}
+.modal-box h3{font-size:20px;font-weight:800;color:#1e293b;margin-bottom:8px}
+.modal-box p{color:var(--gray);font-size:14px;margin-bottom:20px}
+.pin-question{background:var(--lg);border-radius:var(--rs);padding:16px;font-size:16px;font-weight:700;color:#1e293b;margin-bottom:16px}
+.pin-options{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.pin-opt-btn{width:70px;height:50px;border-radius:var(--rs);border:3px solid #e2e8f0;background:#fff;font-size:18px;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif}
+.pin-opt-btn:hover{border-color:var(--pp);color:var(--pp)}
+.btn-cancel{padding:8px 20px;border-radius:50px;border:2px solid #e2e8f0;background:#fff;color:var(--gray);font-size:14px;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+
+/* ANIMATIONS */
+.mode-enter{animation:modeEnterAnim .5s ease}
+@keyframes modeEnterAnim{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.msg-enter{animation:msgSlideAnim .3s ease}
+@keyframes msgSlideAnim{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .landing-section{flex-direction:column;padding:40px 20px 60px}
+  .landing-visual{flex:none;width:100%;height:220px}
+  .landing-title{font-size:34px}
+  .learning-layout{flex-direction:column}
+  .bot-panel{flex:none;position:static;display:flex;align-items:flex-start;gap:16px;text-align:left}
+  .bot-character{font-size:64px;margin-bottom:0}
+  .report-cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .header-inner{padding:0 12px;gap:8px}
+  .mode-btn{padding:7px 12px;font-size:12px}
+  .landing-title{font-size:28px}
+  .step-arrow{display:none}
+  .char-grid{grid-template-columns:repeat(2,1fr)}
+  .report-cards{grid-template-columns:repeat(2,1fr)}
+  .report-actions{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="appHeader">
+  <div class="header-inner">
+    <div class="logo"><span class="logo-icon">🎵</span><span class="logo-text">PhonicsPlay</span></div>
+    <div class="mode-toggle-wrap" id="modeToggleWrap">
+      <button class="mode-btn active" id="btnParentMode" onclick="switchMode('parent')"><i class="fa-solid fa-user"></i> 학부모 모드</button>
+      <button class="mode-btn" id="btnKidMode" onclick="requestKidMode()"><i class="fa-solid fa-star"></i> 학습 모드</button>
+    </div>
+    <div class="header-right">
+      <span class="credit-badge"><i class="fa-solid fa-coins"></i> <span id="creditCount">5,000</span> 크레딧</span>
+    </div>
+  </div>
+</header>
+
+<!-- PIN 모달 -->
+<div class="modal-overlay" id="pinModal">
+  <div class="modal-box">
+    <div class="modal-emoji">🔒</div>
+    <h3>학부모 모드로 돌아가기</h3>
+    <p>아래 질문에 답해주세요</p>
+    <div class="pin-question" id="pinQuestion"></div>
+    <div class="pin-options" id="pinOptions"></div>
+    <button class="btn-cancel" onclick="closePin()">취소</button>
+  </div>
+</div>
+
+<!-- 학부모 모드 -->
+<div id="parentMode" class="mode-screen active">
+  <section class="landing-section" id="landingSection">
+    <div class="landing-content">
+      <div class="landing-badge">✨ AI 맞춤형 파닉스 학습</div>
+      <h1 class="landing-title">우리 아이만을 위한<br/><span class="hl">캐릭터 선생님</span>이 기다려요!</h1>
+      <p class="landing-desc">아이가 좋아하는 캐릭터가 직접 파닉스를 가르쳐줘요.<br/>학부모님이 알려주신 정보로 완전 맞춤형 수업을 준비할게요.</p>
+      <div class="landing-steps">
+        <div class="step-pill"><span>1</span> 아이 정보 입력</div>
+        <div class="step-arrow">→</div>
+        <div class="step-pill"><span>2</span> 캐릭터 수업</div>
+        <div class="step-arrow">→</div>
+        <div class="step-pill"><span>3</span> 게임 학습</div>
+        <div class="step-arrow">→</div>
+        <div class="step-pill"><span>4</span> 부모 리포트</div>
+      </div>
+      <button class="btn-primary" onclick="startOnboarding()"><i class="fa-solid fa-play"></i> 지금 시작하기</button>
+    </div>
+    <div class="landing-visual">
+      <div class="floating-characters">
+        <div class="char-bubble c1">🐱</div><div class="char-bubble c2">⚡</div>
+        <div class="char-bubble c3">🦄</div><div class="char-bubble c4">🐸</div>
+        <div class="char-bubble c5">🦊</div><div class="char-bubble c6">🐼</div>
+      </div>
+      <div class="main-char-display">🎓</div>
+    </div>
+  </section>
+
+  <section class="onboarding-section hidden" id="onboardingSection">
+    <div class="onboarding-container">
+      <div class="onboarding-header">
+        <div class="agent-avatar">🤖</div>
+        <div>
+          <div class="agent-name">PhonicsPlay 상담봇</div>
+          <div class="agent-status"><span class="status-dot"></span> 온라인</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">입력 진행률 <span id="progressPct">0</span>%</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+      <div class="chat-window" id="parentChat"></div>
+      <div class="chat-input-area hidden" id="chatInputArea">
+        <div class="quick-btns" id="quickBtns"></div>
+        <div class="input-row">
+          <input type="text" id="parentInput" placeholder="메시지를 입력하세요..." onkeypress="handleEnter(event)"/>
+          <button class="send-btn" onclick="sendParentMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 아이 학습 모드 -->
+<div id="kidMode" class="mode-screen kid-bg">
+  <section class="kid-section hidden" id="charSelectSection">
+    <div class="kid-header-text">
+      <h2>어떤 선생님이랑 공부할까? 🎉</h2>
+      <p>마음에 드는 선생님을 골라봐!</p>
+    </div>
+    <div class="char-grid" id="charGrid"></div>
+  </section>
+
+  <section class="kid-section hidden" id="learningSection">
+    <div class="learning-layout">
+      <div class="bot-panel">
+        <div class="bot-character" id="botCharacter">🐱</div>
+        <div class="bot-name" id="botName">냥냥 선생님</div>
+        <div class="speech-bubble"><p id="botMessage">안녕! 오늘도 같이 공부하자! 😸</p></div>
+        <div class="bot-quick-actions" id="botQuickActions"></div>
+      </div>
+      <div class="steps-panel">
+        <div class="steps-nav" id="stepsNav">
+          <div class="step-dot active" data-step="0" onclick="goToStep(0)">📺</div>
+          <div class="step-dot" data-step="1" onclick="goToStep(1)">🃏</div>
+          <div class="step-dot" data-step="2" onclick="goToStep(2)">⌨️</div>
+          <div class="step-dot" data-step="3" onclick="goToStep(3)">💬</div>
+        </div>
+
+        <div class="step-content active" id="stepVideo">
+          <div class="step-title">📺 오늘의 파닉스 영상</div>
+          <div class="video-wrap">
+            <iframe id="phonicsVideo" src="https://www.youtube.com/embed/hq3yfQnllfQ?rel=0" title="Phonics" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="video-desc" id="videoDesc">Alphablocks — A 소리 배우기</div>
+          <div class="video-nav">
+            <button class="btn-lesson" onclick="changeVideo(-1)"><i class="fa-solid fa-chevron-left"></i> 이전</button>
+            <div class="video-dots" id="videoDots"></div>
+            <button class="btn-lesson" onclick="changeVideo(1)">다음 <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <button class="btn-next-step" onclick="completeStep(0)">영상 다 봤어요! ✅</button>
+        </div>
+
+        <div class="step-content" id="stepFlash">
+          <div class="step-title">🃏 플래시카드 게임</div>
+          <div class="flashcard-area">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+              <div class="card-front">
+                <div class="card-letter" id="cardLetter">A</div>
+                <div class="card-hint">눌러서 뒤집어봐!</div>
+              </div>
+              <div class="card-back">
+                <div class="card-word" id="cardWord">🍎 Apple</div>
+                <div class="card-sound" id="cardSound">/æ/</div>
+              </div>
+            </div>
+          </div>
+          <div class="flashcard-controls">
+            <button class="btn-card wrong" onclick="cardAnswer(false)">❌ 모르겠어</button>
+            <button class="btn-card flip" onclick="flipCard()">🔄 뒤집기</button>
+            <button class="btn-card correct" onclick="cardAnswer(true)">⭕ 알아요!</button>
+          </div>
+          <div class="card-score">
+            <span>맞춘 카드: <strong id="correctCount">0</strong></span>
+            <span>남은 카드: <strong id="remainCount">10</strong></span>
+          </div>
+          <button class="btn-next-step" onclick="completeStep(1)">다음 단계로 가기! 🚀</button>
+        </div>
+
+        <div class="step-content" id="stepTyping">
+          <div class="step-title">⌨️ 타자 연습 게임</div>
+          <div class="typing-game">
+            <div class="typing-score-bar">
+              <span>점수: <strong id="typingScore">0</strong></span>
+              <span>연속: <strong id="typingStreak">0</strong>🔥</span>
+            </div>
+            <div class="typing-word-wrap">
+              <div class="typing-emoji" id="typingEmoji">🍎</div>
+              <div class="typing-target" id="typingTarget">apple</div>
+              <div class="typing-feedback" id="typingFeedback"></div>
+            </div>
+            <input type="text" class="typing-input" id="typingInput" placeholder="여기에 입력해봐!" autocomplete="off" oninput="checkTyping()" onkeypress="typingEnter(event)"/>
+            <div class="typing-keyboard" id="typingKeyboard"></div>
+          </div>
+          <button class="btn-next-step" onclick="completeStep(2)">코칭 받으러 가기! 💬</button>
+        </div>
+
+        <div class="step-content" id="stepCoach">
+          <div class="step-title">💬 선생님과 대화해요</div>
+          <div class="coach-chat" id="coachChat"></div>
+          <div class="coach-input-row">
+            <input type="text" id="coachInput" placeholder="답해봐요!" onkeypress="handleCoachEnter(event)"/>
+            <button class="send-btn" onclick="sendCoachMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+          <div class="coach-quick" id="coachQuick"></div>
+          <button class="btn-next-step" onclick="completeAllSteps()">오늘 공부 끝! 🎊</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kid-section hidden" id="completeSection">
+    <div class="complete-wrap">
+      <div class="complete-emoji" id="completeEmoji">🎉</div>
+      <h2 class="complete-title" id="completeTitle">야호! 오늘 공부 완료!</h2>
+      <p class="complete-msg" id="completeMsg">정말 잘했어! 오늘도 최고야!</p>
+      <div class="complete-stars">
+        <span class="star">⭐</span><span class="star delay1">⭐</span><span class="star delay2">⭐</span>
+      </div>
+      <button class="btn-primary" onclick="goToReport()">부모님께 리포트 보내기 📋</button>
+    </div>
+  </section>
+</div>
+
+<!-- 리포트 모드 -->
+<div id="reportMode" class="mode-screen hidden">
+  <div class="report-container">
+
+    <!-- ① 성취 배너 -->
+    <div class="report-hero">
+      <span class="report-hero-emoji" id="reportHeroEmoji">🎉</span>
+      <div class="report-hero-title" id="reportHeroTitle">오늘 학습 완료!</div>
+      <div class="report-hero-sub" id="reportHeroSub">정말 열심히 했어요! 부모님께 결과를 알려드릴게요 💌</div>
+      <div class="report-hero-date" id="reportDate"></div>
+      <div class="report-stars">
+        <span class="report-star d1" id="rStar1">⭐</span>
+        <span class="report-star d2" id="rStar2">⭐</span>
+        <span class="report-star d3" id="rStar3">⭐</span>
+      </div>
+    </div>
+
+    <!-- ② 아이 프로필 -->
+    <div class="report-profile">
+      <div class="report-avatar-wrap">
+        <div class="report-avatar" id="reportAvatar">🐱</div>
+        <div class="report-avatar-badge" id="reportAvatarBadge">1</div>
+      </div>
+      <div class="report-profile-info">
+        <div class="report-child-name" id="reportChildName">어린이</div>
+        <div class="report-child-detail" id="reportChildDetail"></div>
+        <div class="report-personality-tags" id="reportPersonalityTags"></div>
+      </div>
+    </div>
+
+    <!-- ③ 종합 점수 -->
+    <div class="report-score-big">
+      <div class="score-big-label">🏆 오늘의 종합 점수</div>
+      <div>
+        <span class="score-big-number" id="reportTotalScore">0</span>
+        <span class="score-big-max"> / 100</span>
+      </div>
+      <div class="score-big-msg" id="reportScoreMsg">훌륭해요!</div>
+    </div>
+
+    <!-- ④ 학습 결과 4개 카드 -->
+    <div class="report-cards">
+      <div class="report-card blue">
+        <div class="rc-icon">📺</div>
+        <div class="rc-label">파닉스 영상</div>
+        <div class="rc-value" id="rVideo">완료 ✅</div>
+        <div class="rc-sub" id="rVideoSub"></div>
+      </div>
+      <div class="report-card green">
+        <div class="rc-icon">🃏</div>
+        <div class="rc-label">플래시카드</div>
+        <div class="rc-value" id="rFlash">-</div>
+        <div class="rc-sub" id="rFlashSub"></div>
+      </div>
+      <div class="report-card orange">
+        <div class="rc-icon">⌨️</div>
+        <div class="rc-label">타자 점수</div>
+        <div class="rc-value" id="rTyping">-</div>
+        <div class="rc-sub" id="rTypingSub"></div>
+      </div>
+      <div class="report-card purple">
+        <div class="rc-icon">💬</div>
+        <div class="rc-label">코칭 대화</div>
+        <div class="rc-value" id="rCoach">완료 ✅</div>
+        <div class="rc-sub" id="rCoachSub"></div>
+      </div>
+    </div>
+
+    <!-- ⑤ 학습 진행률 바 -->
+    <div class="report-progress-section">
+      <div class="report-section-title">📊 학습 영역별 달성도</div>
+      <div class="prog-item">
+        <div class="prog-label-row"><span>📺 영상 집중도</span><span id="pctVideo">100%</span></div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill blue" id="barVideo" style="width:0%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-label-row"><span>🃏 플래시카드 정답률</span><span id="pctFlash">0%</span></div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill green" id="barFlash" style="width:0%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-label-row"><span>⌨️ 타자 달성도</span><span id="pctTyping">0%</span></div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill orange" id="barTyping" style="width:0%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-label-row"><span>💬 코칭 참여도</span><span id="pctCoach">100%</span></div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill purple" id="barCoach" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- ⑥ 성취 배지 -->
+    <div class="report-badges">
+      <div class="report-section-title">🏅 획득한 배지</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+
+    <!-- ⑦ 학습 타임라인 -->
+    <div class="report-timeline">
+      <div class="report-section-title">📌 오늘의 학습 여정</div>
+      <div class="timeline-item">
+        <div class="timeline-dot done">📺</div>
+        <div class="timeline-text">
+          <div class="timeline-title">파닉스 영상 시청</div>
+          <div class="timeline-desc" id="tlVideo">Alphablocks 영상으로 파닉스 소리를 배웠어요!</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot done">🃏</div>
+        <div class="timeline-text">
+          <div class="timeline-title">플래시카드 게임</div>
+          <div class="timeline-desc" id="tlFlash">알파벳 카드를 뒤집으며 단어와 발음을 익혔어요!</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot done">⌨️</div>
+        <div class="timeline-text">
+          <div class="timeline-title">타자 연습 게임</div>
+          <div class="timeline-desc" id="tlTyping">영어 단어를 직접 타이핑하며 철자를 연습했어요!</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot done">💬</div>
+        <div class="timeline-text">
+          <div class="timeline-title">선생님 코칭 대화</div>
+          <div class="timeline-desc" id="tlCoach">캐릭터 선생님과 오늘 배운 내용을 복습했어요!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ 선생님 코멘트 -->
+    <div class="report-comment-box">
+      <div class="rc-comment-title">📝 <span id="charTeacherName">선생님</span> 한마디</div>
+      <p id="teacherComment">오늘 정말 열심히 했어요!</p>
+    </div>
+
+    <!-- ⑨ 다음 추천 학습 -->
+    <div class="report-next">
+      <div class="rc-comment-title">🚀 다음 추천 학습</div>
+      <p id="nextLesson"></p>
+    </div>
+
+    <!-- ⑩ 크레딧 안내 -->
+    <div class="report-credit-info">
+      <i class="fa-solid fa-coins"></i>
+      이번 수업: <strong>1,000 크레딧</strong> 사용 &nbsp;|&nbsp; 잔여: <strong id="remainCredits">4,000</strong> 크레딧 (약 ₩6,000)
+    </div>
+
+    <!-- ⑪ 공유 버튼 -->
+    <div class="report-share-section">
+      <div class="share-title">📤 리포트를 공유해보세요!</div>
+      <div class="share-btns">
+        <button class="share-btn kakao" onclick="shareKakao()">💬 카카오톡 공유</button>
+        <button class="share-btn copy" onclick="copyReport()">🔗 링크 복사</button>
+        <button class="share-btn print" onclick="printReport()">🖨️ 인쇄하기</button>
+      </div>
+    </div>
+
+    <!-- ⑫ 액션 버튼 -->
+    <div class="report-actions">
+      <button class="btn-primary" onclick="restartSession()">
+        <i class="fa-solid fa-rotate-right"></i> 다시 학습하기
+      </button>
+      <button class="btn-secondary" onclick="switchMode('parent')">
+        <i class="fa-solid fa-home"></i> 홈으로
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 복사 완료 토스트 -->
+<div class="copied-toast" id="copiedToast">✅ 링크가 복사됐어요!</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const CHARACTERS=[
+  {id:'pikachu',emoji:'⚡',name:'피카츄 선생님',desc:'장난꾸러기 전기 선생님!',
+   greet:n=>`야호! 나 피카츄야! ${n}아, 오늘 나랑 같이 파닉스 레벨업 해보자!! ⚡ 준비됐어?`,
+   praise:['피카피카!! 완전 최고야!! ⚡','우와 대박! 넌 진짜 천재인 것 같은데?? 😄','야 이거 나도 처음엔 몰랐는데!! 엄청 잘한다!!'],
+   encourage:['괜찮아 괜찮아~ 다시 해봐! 나도 처음엔 틀렸다고!','에이 이게 뭐야~ 다시! 넌 할 수 있어!','틀려도 돼! 틀려봐야 느는 거거든! 고고!!'],
+   jokes:['왜 알파벳 A가 무서워? B(bee,벌)가 뒤에 있거든! 🐝 하하하!']},
+  {id:'cat',emoji:'🐱',name:'냥냥 선생님',desc:'상냥하고 친절한 고양이!',
+   greet:n=>`안녕~ 나는 냥냥 선생님이야 🐱 ${n}아 만나서 반가워! 오늘 같이 천천히 해보자~`,
+   praise:['냥냥~ 정말 잘했어!! 🐱💕','와, 너 진짜 잘한다! 냥냥이 깜짝 놀랐어~','완벽해! 냥냥이 너무 기뻐! 🌟'],
+   encourage:['괜찮아~ 천천히 해도 돼 😊','냥냥이 옆에 있을게! 다시 해봐~','잘 하고 있어! 조금만 더!'],
+   jokes:[]},
+  {id:'dino',emoji:'🦕',name:'디노 선생님',desc:'호기심 왕! 공룡 박사!',
+   greet:n=>`RAWR~!! 나는 디노야! 🦕 ${n}아 안녕! 공룡도 파닉스 공부해! 같이 하자!`,
+   praise:['RAWR!! 최고다!! 🦕🎉','공룡도 몰랐던 걸 알았어!! 천재!!','와~~ 디노보다 잘한다!! 대단해!!'],
+   encourage:['공룡도 처음엔 틀렸어~ 괜찮아!','다시 한번! 넌 공룡보다 강하니까!','RAWR!! 할 수 있어!!'],
+   jokes:['공룡이 영어 잘하면 뭐가 돼? 다이노-소어!! 하하!! 🦕']},
+  {id:'unicorn',emoji:'🦄',name:'유니 선생님',desc:'마법 같은 칭찬 전문!',
+   greet:n=>`✨ 반짝반짝~ 나는 유니야! 🦄 ${n}아, 너는 이미 특별한 아이야! 오늘도 빛날 준비 됐지?`,
+   praise:['✨ 마법 같아!! 진짜 너무 잘했어!!','🦄 유니가 예언했어! 넌 영어 천재가 될 거야!!','반짝반짝 빛나는 답이야!! 완벽해!! ⭐'],
+   encourage:['괜찮아~ 마법은 연습이 필요하거든! 🦄','넌 할 수 있어! 유니가 믿어!!','틀려도 괜찮아~ 다시 하면 마법이 생기니까! ✨'],
+   jokes:[]},
+  {id:'fox',emoji:'🦊',name:'여우 선생님',desc:'똑똑하고 재치있는 선생님!',
+   greet:n=>`안녕! 나는 여우 선생님이야 🦊 ${n}아, 여우처럼 영리하게 파닉스 정복해보자!`,
+   praise:['오호~ 역시! 여우처럼 똑똑하네!! 🦊','완벽한 답이야!! 대단해!!','내가 봐도 너 진짜 잘한다!!'],
+   encourage:['생각해봐~ 여우는 생각을 많이 해서 똑똑해진 거야!','다시 한번 차근차근 생각해봐!','괜찮아! 천천히 해도 돼~'],
+   jokes:['여우가 영어를 배우면? 여우 잘하FOX!! 🦊 어때?']},
+  {id:'panda',emoji:'🐼',name:'판다 선생님',desc:'포근하고 인내심 많은 선생님!',
+   greet:n=>`안녕~ 나는 판다야 🐼 ${n}아, 오늘 같이 천천히 맛있는 파닉스 공부 해보자!`,
+   praise:['🐼 판다도 좋아하는 답이야!! 최고!!','오~ 잘했어!! 판다 기분이 너무 좋아!!','대나무만큼 쑥쑥 느는 것 같은데!! 👍'],
+   encourage:['괜찮아~ 판다도 처음엔 느렸어! 천천히 해~','서두르지 마! 판다처럼 여유롭게!','다시 해봐~ 할 수 있어!'],
+   jokes:[]}
+];
+
+const PHONICS_VIDEOS=[
+  {title:'Alphablocks — A 소리 배우기',embedId:'hq3yfQnllfQ'},
+  {title:'Alphablocks — B 소리 배우기',embedId:'qCmIBCbmGu8'},
+  {title:'Alphablocks — C 소리 배우기',embedId:'Vy_0ks-2WKA'},
+  {title:'Kids vs Phonics — ABC Song',embedId:'0JRNVVAr0vI'},
+  {title:'Phonics Song — A to Z',embedId:'4UMbFaFe7tA'}
+];
+
+const FLASHCARDS=[
+  {letter:'A',word:'🍎 Apple',sound:'/æ/'},{letter:'B',word:'🍌 Banana',sound:'/b/'},
+  {letter:'C',word:'🐱 Cat',sound:'/k/'},{letter:'D',word:'🐕 Dog',sound:'/d/'},
+  {letter:'E',word:'🥚 Egg',sound:'/ɛ/'},{letter:'F',word:'🐸 Frog',sound:'/f/'},
+  {letter:'G',word:'🍇 Grape',sound:'/ɡ/'},{letter:'H',word:'🏠 House',sound:'/h/'},
+  {letter:'I',word:'🍦 Ice',sound:'/aɪ/'},{letter:'J',word:'🧃 Juice',sound:'/dʒ/'}
+];
+
+const TYPING_WORDS=[
+  {word:'apple',emoji:'🍎'},{word:'ball',emoji:'⚽'},{word:'cat',emoji:'🐱'},
+  {word:'dog',emoji:'🐕'},{word:'egg',emoji:'🥚'},{word:'fish',emoji:'🐠'},
+  {word:'goat',emoji:'🐐'},{word:'hat',emoji:'🎩'},{word:'jam',emoji:'🍓'},{word:'lion',emoji:'🦁'}
+];
+
+const ONBOARDING_SCRIPT=[
+  {id:'greeting',text:'안녕하세요! 👋 저는 PhonicsPlay 상담봇이에요. 아이 맞춤형 학습을 위해 몇 가지 여쭤볼게요. 아이의 이름이 어떻게 되나요?',input:'text',field:null,placeholder:'예: 민준, 지아...'},
+  {id:'ask_name',text:n=>`${n}! 귀여운 이름이네요 😊 ${n}이는 몇 살인가요?`,input:'quick',field:'childAge',options:['5세','6세','7세','8세','9세 이상']},
+  {id:'ask_personality',text:n=>`${n}이의 성격을 알려주시면 선생님 말투를 맞춰드려요! 해당되는 것을 모두 골라주세요 😄`,input:'multi_quick',field:'personality',options:['장난기 많아요 😄','수줍음이 많아요 🙈','지기 싫어해요 🏆','집중력이 짧아요 ⚡','칭찬에 반응해요 💕','호기심이 많아요 🔍']},
+  {id:'ask_level',text:'파닉스 학습 경험이 있나요?',input:'quick',field:'level',options:['완전 처음이에요 🌱','조금 알아요 🌿','복습이 필요해요 📚']},
+  {id:'ask_character',text:n=>`${n}이가 좋아하는 캐릭터나 동물이 있나요?`,input:'text',field:'favoriteChar',placeholder:'예: 피카츄, 공룡, 고양이...'},
+  {id:'ask_goal',text:'오늘 학습 목표를 선택해주세요!',input:'quick',field:'goal',options:['알파벳 소리 배우기 🔤','파닉스 단어 익히기 📖','단어 쓰기 연습 ✏️']},
+  {id:'complete',text:null,input:'action',field:null}
+];
+
+const COACHING_SCRIPT=[
+  {bot:(c,n)=>`${c.emoji} 오늘 공부 어땠어, ${n}아?`,options:['재밌었어요! 😄','좀 어려웠어요 😅','그냥 그랬어요 🤔']},
+  {bot:c=>`${c.emoji} 오늘 영상에서 어떤 소리가 기억나?`,options:['A! /æ/ 소리요!','B! /b/ 소리요!','C! /k/ 소리요!','잘 모르겠어요 😅']},
+  {bot:c=>`${c.emoji} 그럼 선생님이 물어볼게! 🍎는 영어로 뭐야?`,options:['Apple!','Orange!','Banana!']},
+  {bot:(c,n)=>`${c.emoji} ${n}아, 오늘 정말 열심히 했어! 내일도 같이 공부하자!`,options:['네! 또 올게요! 😄','재밌었어요! 🎉','선생님 또 봐요! 👋']}
+];
+
+const REPORT_COMMENTS={
+  playful:(n,s)=>`${n} 어린이는 오늘 활발하고 즐겁게 학습에 참여했어요! 플래시카드에서 ${s}개를 맞히며 뛰어난 기억력을 보여줬답니다. 게임 요소에 특히 반응이 좋아서 경쟁 요소가 있는 학습이 효과적일 것 같아요.`,
+  shy:(n,s)=>`${n} 어린이는 오늘 차분하게 집중하며 학습했어요. 플래시카드 ${s}개를 천천히, 그러나 정확하게 맞혔어요. 칭찬과 격려에 밝게 반응했고, 자신감이 조금씩 자라고 있는 것 같아요! 꾸준히 응원해주세요 💕`,
+  default:(n,s)=>`${n} 어린이가 오늘 파닉스 학습 1사이클을 완료했어요! 플래시카드 ${s}개를 맞히고, 파닉스 영상도 집중해서 시청했어요. 꾸준한 반복 학습이 영어 실력의 지름길이에요 📚`
+};
+const NEXT_LESSONS=['A, B, C 소리를 복습하고 D, E, F 소리를 배워봐요!','오늘 배운 단어들로 짧은 문장 만들기에 도전해봐요!','파닉스 블렌딩(두 소리 합치기)을 연습해봐요! 예: c+at = cat','CVC 패턴 단어(자음+모음+자음)를 집중적으로 연습해봐요!'];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const S={
+  childName:'',childAge:'',personality:[],level:'',favoriteChar:'',goal:'',
+  selectedChar:null,currentStep:0,completedSteps:[],
+  cardIndex:0,cardFlipped:false,correctCount:0,wrongCards:[],
+  typingIndex:0,typingScore:0,typingStreak:0,
+  coachStep:0,onboardingStep:0,selectedPersonalities:[],
+  videoIndex:0,credits:5000
+};
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const show=id=>{const e=$(id);if(e){e.classList.remove('hidden');e.classList.add('mode-enter')}};
+const hide=id=>{const e=$(id);if(e)e.classList.add('hidden')};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=arr=>arr[Math.floor(Math.random()*arr.length)];
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  buildVideoDots();
+  buildTypingKeyboard();
+});
+
+// ═══════════════════════════════════════════
+// MODE SWITCH
+// ═══════════════════════════════════════════
+function switchMode(mode){
+  document.querySelectorAll('.mode-screen').forEach(e=>{e.classList.remove('active');e.style.display='none'});
+  $('btnParentMode').classList.remove('active');
+  $('btnKidMode').classList.remove('active');
+  $('modeToggleWrap').style.display='flex';
+
+  if(mode==='parent'){
+    const e=$('parentMode');e.style.display='block';e.classList.add('active','mode-enter');
+    $('btnParentMode').classList.add('active');document.body.style.background='#f0f4ff';
+    $('btnParentMode').onclick=()=>switchMode('parent');
+  }else if(mode==='kid'){
+    const e=$('kidMode');e.style.display='block';e.classList.add('active','mode-enter');
+    $('btnKidMode').classList.add('active');document.body.style.background='#fff8e7';
+    initKidMode();
+  }else if(mode==='report'){
+    const e=$('reportMode');e.style.display='block';e.classList.add('active','mode-enter');
+    $('modeToggleWrap').style.display='none';document.body.style.background='#f8fafc';
+    buildReport();
+  }
+  window.scrollTo(0,0);
+}
+
+function requestKidMode(){
+  if(!S.childName){alert('먼저 학부모 온보딩을 완료해주세요!');return;}
+  switchMode('kid');
+}
+
+// ═══════════════════════════════════════════
+// PIN MODAL
+// ═══════════════════════════════════════════
+function requestParentMode(){buildPinQuestion();$('pinModal').classList.add('show');}
+function closePin(){$('pinModal').classList.remove('show');}
+function buildPinQuestion(){
+  const qs=[{q:'다음 중 더 큰 수는?',opts:['7','3'],ans:'7'},{q:'3 + 5 = ?',opts:['8','6','9'],ans:'8'},{q:'10 - 4 = ?',opts:['5','6','7'],ans:'6'},{q:'2 × 3 = ?',opts:['5','6','7'],ans:'6'}];
+  const q=rnd(qs);$('pinQuestion').textContent=q.q;
+  const el=$('pinOptions');el.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button');b.className='pin-opt-btn';b.textContent=o;
+    b.onclick=()=>{if(o===q.ans){closePin();switchMode('parent');}else{b.style.borderColor='#ef4444';b.style.color='#ef4444';setTimeout(()=>{b.style.borderColor='';b.style.color='';},800);}};
+    el.appendChild(b);
+  });
+}
+
+// ═══════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════
+function startOnboarding(){
+  hide('landingSection');show('onboardingSection');
+  S.onboardingStep=0;S.selectedPersonalities=[];
+  $('parentChat').innerHTML='';runOnboarding();
+}
+
+async function runOnboarding(){
+  const step=ONBOARDING_SCRIPT[S.onboardingStep];
+  if(!step)return;
+  clearQB();hide('chatInputArea');
+  showTypingDots();await sleep(900);removeTypingDots();
+
+  let text=step.text;
+  if(typeof text==='function')text=text(S.childName||'어린이');
+  if(step.id==='complete')text=buildDoneMsg();
+  if(text)addBotMsg(text);
+
+  const inp=$('parentInput'),sb=document.querySelector('.send-btn');
+
+  if(step.input==='text'){
+    show('chatInputArea');$('parentInput').placeholder=step.placeholder||'입력하세요...';
+    inp.style.display='';sb.style.display='';inp.focus();clearQB();
+  }else if(step.input==='quick'){
+    clearQB();
+    step.options.forEach(o=>{
+      const b=document.createElement('button');b.className='quick-btn';b.textContent=o;
+      b.onclick=()=>handleQR(o,step.field);$('quickBtns').appendChild(b);
+    });
+    show('chatInputArea');inp.style.display='none';sb.style.display='none';
+  }else if(step.input==='multi_quick'){
+    clearQB();S.selectedPersonalities=[];
+    step.options.forEach(o=>{
+      const b=document.createElement('button');b.className='quick-btn';b.dataset.sel='false';b.textContent=o;
+      b.onclick=()=>{
+        if(b.dataset.sel==='false'){b.dataset.sel='true';b.style.background='var(--pp)';b.style.color='#fff';S.selectedPersonalities.push(o);}
+        else{b.dataset.sel='false';b.style.background='';b.style.color='';S.selectedPersonalities=S.selectedPersonalities.filter(p=>p!==o);}
+      };
+      $('quickBtns').appendChild(b);
+    });
+    const cb=document.createElement('button');cb.className='quick-btn';cb.textContent='✅ 선택 완료';
+    cb.style.background='var(--pp)';cb.style.color='#fff';
+    cb.onclick=()=>{
+      if(!S.selectedPersonalities.length)S.selectedPersonalities=['칭찬에 반응해요 💕'];
+      S.personality=S.selectedPersonalities;addUserMsg(S.selectedPersonalities.join(', '));
+      S.onboardingStep++;runOnboarding();
+    };
+    $('quickBtns').appendChild(cb);
+    show('chatInputArea');inp.style.display='none';sb.style.display='none';
+  }else if(step.input==='action'){
+    clearQB();
+    const sb2=document.createElement('button');sb2.className='btn-primary';sb2.style.margin='12px auto';sb2.style.display='flex';
+    sb2.innerHTML='🚀 학습 시작하기!';
+    sb2.onclick=()=>{S.credits-=1000;$('creditCount').textContent=S.credits.toLocaleString();switchMode('kid');};
+    $('quickBtns').appendChild(sb2);
+    show('chatInputArea');inp.style.display='none';sb.style.display='none';
+  }
+  updateProg();
+}
+
+function handleQR(opt,field){
+  addUserMsg(opt);
+  if(field){S[field]=opt;}
+  S.onboardingStep++;
+  $('parentInput').style.display='';document.querySelector('.send-btn').style.display='';
+  runOnboarding();
+}
+
+function sendParentMessage(){
+  const inp=$('parentInput'),val=inp.value.trim();if(!val)return;
+  const step=ONBOARDING_SCRIPT[S.onboardingStep];if(!step)return;
+  addUserMsg(val);
+  if(step.id==='greeting')S.childName=val;
+  else if(step.field)S[step.field]=val;
+  inp.value='';S.onboardingStep++;runOnboarding();
+}
+function handleEnter(e){if(e.key==='Enter')sendParentMessage();}
+
+function buildDoneMsg(){
+  const n=S.childName||'어린이',c=getBestChar();
+  return `완벽해요! 💯 ${n}이를 위한 맞춤 선생님을 준비했어요!\n\n👤 이름: ${n}\n🎂 나이: ${S.childAge||'-'}\n💫 성향: ${(S.personality||[]).join(', ')||'-'}\n🎯 목표: ${S.goal||'-'}\n\n${c.emoji} ${c.name}이(가) 기다리고 있어요! 학습을 시작해볼까요?`;
+}
+
+function getBestChar(){
+  const p=(S.personality||[]).join(' ');
+  if(p.includes('장난기'))return CHARACTERS.find(c=>c.id==='pikachu');
+  if(p.includes('수줍음'))return CHARACTERS.find(c=>c.id==='cat');
+  if(p.includes('호기심'))return CHARACTERS.find(c=>c.id==='dino');
+  if(p.includes('칭찬'))return CHARACTERS.find(c=>c.id==='unicorn');
+  return CHARACTERS[0];
+}
+
+function updateProg(){
+  const pct=Math.min(Math.round(S.onboardingStep/(ONBOARDING_SCRIPT.length-1)*100),100);
+  $('progressPct').textContent=pct;$('progressFill').style.width=pct+'%';
+}
+function clearQB(){$('quickBtns').innerHTML='';}
+
+function addBotMsg(text){
+  const c=$('parentChat'),w=document.createElement('div');
+  w.className='msg-wrap bot msg-enter';
+  w.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble">${text.replace(/\n/g,'<br/>')}</div>`;
+  c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+function addUserMsg(text){
+  const c=$('parentChat'),w=document.createElement('div');
+  w.className='msg-wrap user msg-enter';
+  w.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-avatar">👩</div>`;
+  c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+function showTypingDots(){
+  const c=$('parentChat'),w=document.createElement('div');
+  w.className='msg-wrap bot';w.id='typingWrap';
+  w.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble" style="padding:8px 16px"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+function removeTypingDots(){const e=$('typingWrap');if(e)e.remove();}
+
+// ═══════════════════════════════════════════
+// KID MODE
+// ═══════════════════════════════════════════
+function initKidMode(){
+  document.querySelectorAll('.kid-section').forEach(e=>e.classList.add('hidden'));
+  buildCharGrid();show('charSelectSection');
+  $('btnParentMode').onclick=()=>requestParentMode();
+}
+
+function buildCharGrid(){
+  const grid=$('charGrid');grid.innerHTML='';
+  const rec=getBestChar();
+  CHARACTERS.forEach(char=>{
+    const card=document.createElement('div');card.className='char-card';
+    card.innerHTML=`<span class="char-emoji">${char.emoji}</span><div class="char-name">${char.name}</div><div class="char-desc">${char.desc}</div>${char.id===rec.id?'<div style="margin-top:8px;font-size:11px;color:#4f6ef7;font-weight:700;">⭐ 추천</div>':''}`;
+    card.onclick=()=>{document.querySelectorAll('.char-card').forEach(c=>c.classList.remove('selected'));card.classList.add('selected');S.selectedChar=char;setTimeout(()=>startLearning(char),600);};
+    grid.appendChild(card);
+  });
+}
+
+function startLearning(char){
+  document.querySelectorAll('.kid-section').forEach(e=>e.classList.add('hidden'));
+  show('learningSection');
+  $('botCharacter').textContent=char.emoji;$('botName').textContent=char.name;
+  setBotMsg(char.greet(S.childName||'친구'));
+  setBotActions(['안녕하세요! 😄','빨리 시작해요! 🚀','선생님 좋아요! 💕']);
+  S.currentStep=0;S.completedSteps=[];resetFlashcards();resetTyping();goToStep(0);
+}
+
+function setBotMsg(msg){$('botMessage').innerHTML=msg.replace(/\n/g,'<br/>');}
+function setBotActions(acts){
+  const c=$('botQuickActions');c.innerHTML='';
+  acts.forEach(a=>{
+    const b=document.createElement('button');b.className='bot-action-btn';b.textContent=a;
+    b.onclick=()=>{handleKidResp(a);c.innerHTML='';};c.appendChild(b);
+  });
+}
+
+function handleKidResp(resp){
+  const char=S.selectedChar;if(!char)return;
+  const p=(S.personality||[]).join(' ');
+  let msg='';
+  if(resp.includes('안녕')||resp.includes('좋아'))msg=rnd(char.praise);
+  else if(resp.includes('시작')||resp.includes('빨리'))msg=`${char.emoji} 좋아! 그럼 바로 시작해볼까? 영상부터 보자! 📺`;
+  else msg=`${char.emoji} 오케이! ${S.childName||'친구'}아, 열심히 해보자! 💪`;
+  if(p.includes('장난기')&&char.jokes.length&&Math.random()>.6)msg+='\n\n'+char.jokes[0];
+  setBotMsg(msg);
+}
+
+// ═══════════════════════════════════════════
+// STEPS
+// ═══════════════════════════════════════════
+function goToStep(n){
+  S.currentStep=n;
+  document.querySelectorAll('.step-dot').forEach((d,i)=>{
+    d.classList.remove('active','done');
+    if(i===n)d.classList.add('active');
+    else if(S.completedSteps.includes(i))d.classList.add('done');
+  });
+  document.querySelectorAll('.step-content').forEach(e=>e.classList.remove('active'));
+  const ids=['stepVideo','stepFlash','stepTyping','stepCoach'];
+  const t=$(ids[n]);if(t)t.classList.add('active');
+  updateBotForStep(n);
+  if(n===3){const cc=$('coachChat');if(cc&&!cc.children.length){S.coachStep=0;setTimeout(()=>runCoaching(),400);}}
+}
+
+function updateBotForStep(n){
+  const char=S.selectedChar;if(!char)return;
+  const msgs=[`${char.emoji} 영상 잘 봐봐! 귀 쫑긋 세우고! 👂`,`${char.emoji} 카드 게임이야! 신나지? 🃏 눌러서 뒤집어봐~`,`${char.emoji} 타자 연습 시작! 손가락 준비~ ⌨️`,`${char.emoji} 마지막이야! 나랑 대화해봐~ 💬`];
+  const acts=[['준비됐어요! 📺','재밌겠다! 😄'],['시작할게요! 🃏','카드 어떻게 해요?'],['시작! ⌨️','어떻게 해요?'],['네! 😄','뭐 물어볼 거예요?']];
+  setBotMsg(msgs[n]||`${char.emoji} 잘 하고 있어!`);setBotActions(acts[n]||['네!']);
+}
+
+function completeStep(n){
+  if(!S.completedSteps.includes(n))S.completedSteps.push(n);
+  const char=S.selectedChar,p=(S.personality||[]).join(' ');
+  let praise=char?rnd(char.praise):'잘했어! 🎉';
+  if(p.includes('수줍음'))praise=`${char?char.emoji:'⭐'} 완전 잘했어!! ${S.childName||'친구'}아, 자신감 가져도 돼~ 👏`;
+  else if(p.includes('지기'))praise=`${char?char.emoji:'⭐'} 이번 스텝 완료! 다음 단계도 정복해봐! 🏆`;
+  setBotMsg(praise);
+  if(n+1<4)setTimeout(()=>goToStep(n+1),1200);
+}
+
+function completeAllSteps(){
+  document.querySelectorAll('.kid-section').forEach(e=>e.classList.add('hidden'));
+  show('completeSection');
+  const char=S.selectedChar,n=S.childName||'친구';
+  $('completeEmoji').textContent=char?char.emoji:'🎉';
+  $('completeTitle').textContent=`${n}아, 오늘도 최고야!`;
+  $('completeMsg').textContent=char?rnd(char.praise):'정말 잘했어요!';
+}
+function goToReport(){switchMode('report');}
+
+// ═══════════════════════════════════════════
+// VIDEO
+// ═══════════════════════════════════════════
+function buildVideoDots(){
+  const el=$('videoDots');if(!el)return;el.innerHTML='';
+  PHONICS_VIDEOS.forEach((v,i)=>{
+    const d=document.createElement('div');d.className='video-dot'+(i===0?' active':'');
+    d.onclick=()=>setVideo(i);el.appendChild(d);
+  });
+}
+function changeVideo(dir){let i=S.videoIndex+dir;if(i<0)i=PHONICS_VIDEOS.length-1;if(i>=PHONICS_VIDEOS.length)i=0;setVideo(i);}
+function setVideo(i){
+  S.videoIndex=i;const v=PHONICS_VIDEOS[i];
+  $('phonicsVideo').src=`https://www.youtube.com/embed/${v.embedId}?rel=0`;
+  $('videoDesc').textContent=v.title;
+  document.querySelectorAll('.video-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  const char=S.selectedChar;if(char)setBotMsg(`${char.emoji} "${v.title}" 봐봐! 집중! 👀`);
+}
+
+// ═══════════════════════════════════════════
+// FLASHCARD
+// ═══════════════════════════════════════════
+function resetFlashcards(){S.cardIndex=0;S.cardFlipped=false;S.correctCount=0;S.wrongCards=[];updateCard();}
+function updateCard(){
+  const card=FLASHCARDS[S.cardIndex%FLASHCARDS.length];
+  const fc=$('flashcard');if(fc){fc.classList.remove('flipped');S.cardFlipped=false;}
+  setTimeout(()=>{
+    $('cardLetter').textContent=card.letter;$('cardWord').textContent=card.word;$('cardSound').textContent=card.sound;
+    $('correctCount').textContent=S.correctCount;$('remainCount').textContent=Math.max(0,FLASHCARDS.length-S.cardIndex);
+  },300);
+}
+function flipCard(){const fc=$('flashcard');S.cardFlipped=!S.cardFlipped;fc.classList.toggle('flipped',S.cardFlipped);}
+function cardAnswer(ok){
+  const char=S.selectedChar,p=(S.personality||[]).join(' ');
+  if(ok){S.correctCount++;let msg=char?rnd(char.praise):'잘했어! ⭐';if(p.includes('수줍음'))msg=`${char?char.emoji:'⭐'} 너 진짜 잘한다! 계속해봐!`;setBotMsg(msg);}
+  else{S.wrongCards.push(S.cardIndex);setBotMsg(char?rnd(char.encourage):'괜찮아! 다시 해봐!');}
+  S.cardIndex++;
+  if(S.cardIndex>=FLASHCARDS.length){
+    setTimeout(()=>{setBotMsg(`${char?char.emoji:'🎉'} 카드 완료! ${S.correctCount}개 맞혔어! 대단해!!`);setBotActions(['다음으로! 🚀']);},600);
+    return;
+  }
+  updateCard();
+}
+
+// ═══════════════════════════════════════════
+// TYPING
+// ═══════════════════════════════════════════
+function resetTyping(){S.typingIndex=0;S.typingScore=0;S.typingStreak=0;updateTypingWord();}
+function buildTypingKeyboard(){
+  const kb=$('typingKeyboard');if(!kb)return;kb.innerHTML='';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(k=>{
+    const b=document.createElement('button');b.className='key-btn';b.textContent=k;
+    b.onclick=()=>{const inp=$('typingInput');inp.value+=k.toLowerCase();inp.focus();checkTyping();b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),150);};
+    kb.appendChild(b);
+  });
+  const bk=document.createElement('button');bk.className='key-btn';bk.style.width='60px';bk.innerHTML='⌫';
+  bk.onclick=()=>{const inp=$('typingInput');inp.value=inp.value.slice(0,-1);checkTyping();};kb.appendChild(bk);
+}
+function updateTypingWord(){
+  const w=TYPING_WORDS[S.typingIndex%TYPING_WORDS.length];
+  $('typingEmoji').textContent=w.emoji;$('typingTarget').textContent=w.word;
+  $('typingInput').value='';$('typingFeedback').textContent='';
+  $('typingScore').textContent=S.typingScore;$('typingStreak').textContent=S.typingStreak;
+}
+function checkTyping(){
+  const val=$('typingInput').value.toLowerCase().trim();
+  const tgt=TYPING_WORDS[S.typingIndex%TYPING_WORDS.length].word;
+  const f=$('typingFeedback');
+  if(val===tgt){
+    S.typingScore+=10+S.typingStreak*2;S.typingStreak++;
+    f.textContent='⭐ 정답!';f.style.color='#22c55e';
+    const char=S.selectedChar;if(char&&S.typingStreak>1)setBotMsg(`${char.emoji} ${S.typingStreak}연속!! 엄청난데?! 🔥`);
+    S.typingIndex++;setTimeout(()=>updateTypingWord(),800);
+  }else if(tgt.startsWith(val)&&val.length>0){f.textContent='👍 계속!';f.style.color='#f59e0b';}
+  else if(val.length>=tgt.length&&val!==tgt){
+    f.textContent='❌ 다시!';f.style.color='#ef4444';S.typingStreak=0;
+    setTimeout(()=>{$('typingInput').value='';f.textContent='';},700);
+  }
+}
+function typingEnter(e){if(e.key==='Enter')checkTyping();}
+
+// ═══════════════════════════════════════════
+// COACHING
+// ═══════════════════════════════════════════
+async function runCoaching(){
+  const char=S.selectedChar||CHARACTERS[0],n=S.childName||'친구';
+  const step=COACHING_SCRIPT[S.coachStep];if(!step)return;
+  await sleep(600);
+  const cc=$('coachChat');
+  const bw=document.createElement('div');bw.className='msg-wrap bot msg-enter';
+  bw.innerHTML=`<div class="msg-avatar">${char.emoji}</div><div class="msg-bubble">${step.bot(char,n)}</div>`;
+  cc.appendChild(bw);cc.scrollTop=cc.scrollHeight;
+  const qc=$('coachQuick');qc.innerHTML='';
+  step.options.forEach(opt=>{
+    const b=document.createElement('button');b.className='coach-q-btn';b.textContent=opt;
+    b.onclick=()=>{addCoachUserMsg(opt);qc.innerHTML='';handleCoachAns(opt);};qc.appendChild(b);
+  });
+}
+
+function handleCoachAns(ans){
+  const char=S.selectedChar||CHARACTERS[0],p=(S.personality||[]).join(' ');
+  if(ans==='Apple!'){const pr=rnd(char.praise);addCoachBotMsg(char,`${pr} 🍎는 Apple!! 완벽해!`);}
+  else if(ans.includes('어려')){
+    let enc=rnd(char.encourage);
+    if(p.includes('수줍음'))enc=`${char.emoji} 괜찮아~ 모르면 모른다고 하는 게 용감한 거야! 같이 다시 해보자! 💕`;
+    addCoachBotMsg(char,enc);
+  }
+  S.coachStep++;
+  if(S.coachStep<COACHING_SCRIPT.length)setTimeout(()=>runCoaching(),800);
+}
+
+function addCoachBotMsg(char,text){
+  const cc=$('coachChat'),w=document.createElement('div');w.className='msg-wrap bot msg-enter';
+  w.innerHTML=`<div class="msg-avatar">${char.emoji}</div><div class="msg-bubble">${text}</div>`;
+  cc.appendChild(w);cc.scrollTop=cc.scrollHeight;
+}
+function addCoachUserMsg(text){
+  const cc=$('coachChat'),w=document.createElement('div');w.className='msg-wrap user msg-enter';
+  w.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-avatar">👦</div>`;
+  cc.appendChild(w);cc.scrollTop=cc.scrollHeight;
+}
+function sendCoachMessage(){
+  const inp=$('coachInput'),val=inp.value.trim();if(!val)return;
+  addCoachUserMsg(val);inp.value='';
+  const char=S.selectedChar||CHARACTERS[0];
+  setTimeout(()=>{
+    let r='';
+    if(val.toLowerCase().includes('apple'))r=`${char.emoji} 오~ 맞아!! Apple!! 잘 알고 있네!! 👏`;
+    else if(val.includes('몰라')||val.includes('모르'))r=char.encourage[0]||'괜찮아! 다시 해봐~';
+    else r=`${char.emoji} 오케이! 잘 하고 있어~ 😄`;
+    addCoachBotMsg(char,r);
+  },700);
+}
+function handleCoachEnter(e){if(e.key==='Enter')sendCoachMessage();}
+
+// ═══════════════════════════════════════════
+// REPORT
+// ═══════════════════════════════════════════
+function buildReport(){
+  const n = S.childName || '어린이';
+  const char = S.selectedChar || CHARACTERS[0];
+  const p = (S.personality || []).join(' ');
+  const now = new Date();
+
+  // ① 날짜
+  $('reportDate').textContent =
+    `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 · ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} 학습 완료`;
+
+  // ② 성취 배너
+  $('reportHeroEmoji').textContent = char.emoji;
+  $('reportHeroTitle').textContent = `${n}아, 오늘도 최고야! 🎉`;
+  $('reportHeroSub').textContent = `${char.name}과 함께한 파닉스 학습 리포트입니다 💌`;
+
+  // ③ 별점 — 플래시카드 정답률 기준
+  const flashPct = Math.round(S.correctCount / FLASHCARDS.length * 100);
+  const stars = flashPct >= 80 ? 3 : flashPct >= 50 ? 2 : 1;
+  ['rStar1','rStar2','rStar3'].forEach((id,i)=>{
+    const el=$(id);
+    el.textContent = i < stars ? '⭐' : '☆';
+    el.style.filter = i < stars ? 'none' : 'grayscale(1) opacity(.3)';
+  });
+
+  // ④ 아이 프로필
+  $('reportAvatar').textContent = char.emoji;
+  $('reportAvatarBadge').textContent = stars + '⭐'[0];
+  $('reportChildName').textContent = `${n} 어린이`;
+  $('reportChildDetail').textContent =
+    `${S.childAge || ''}  ·  ${S.goal || '파닉스 학습'}  ·  담당 선생님: ${char.name}`;
+
+  // 성향 태그
+  const tagWrap = $('reportPersonalityTags');
+  tagWrap.innerHTML = '';
+  (S.personality || []).forEach(pt => {
+    const t = document.createElement('span');
+    t.className = 'pers-tag'; t.textContent = pt;
+    tagWrap.appendChild(t);
+  });
+
+  // ⑤ 종합 점수 계산
+  const videoScore  = 25; // 영상 시청 완료
+  const flashScore  = Math.round(S.correctCount / FLASHCARDS.length * 35); // 최대 35점
+  const typingScore = Math.min(Math.round(S.typingScore / 100 * 25), 25);   // 최대 25점
+  const coachScore  = 15; // 코칭 참여 완료
+  const total = videoScore + flashScore + typingScore + coachScore;
+  $('reportTotalScore').textContent = total;
+  $('reportScoreMsg').textContent =
+    total >= 90 ? '🏆 완벽한 학습이에요! 정말 대단해요!' :
+    total >= 70 ? '🌟 정말 잘했어요! 오늘 최고예요!' :
+    total >= 50 ? '👍 훌륭해요! 조금만 더 하면 완벽!' :
+                  '💪 잘 시작했어요! 내일 또 도전해봐요!';
+
+  // ⑥ 4개 카드
+  const vidName = ['Alphablocks A','Alphablocks B','Alphablocks C','Kids Phonics','ABC Song'][S.videoIndex] || 'Alphablocks';
+  $('rVideo').textContent = '완료 ✅';
+  $('rVideoSub').textContent = vidName + ' 시청';
+  $('rFlash').textContent = `${S.correctCount} / ${FLASHCARDS.length}`;
+  $('rFlashSub').textContent = `정답률 ${flashPct}%`;
+  $('rTyping').textContent = `${S.typingScore}점`;
+  $('rTypingSub').textContent = `단어 ${S.typingIndex}개 완성`;
+  $('rCoach').textContent = '완료 ✅';
+  $('rCoachSub').textContent = `${char.name}과 대화`;
+
+  // ⑦ 진행률 바 (애니메이션)
+  setTimeout(() => {
+    $('barVideo').style.width  = '100%';     $('pctVideo').textContent  = '100%';
+    $('barFlash').style.width  = flashPct+'%'; $('pctFlash').textContent = flashPct+'%';
+    const tPct = Math.min(Math.round(S.typingScore/100*100),100);
+    $('barTyping').style.width = tPct+'%';   $('pctTyping').textContent  = tPct+'%';
+    $('barCoach').style.width  = '100%';     $('pctCoach').textContent   = '100%';
+  }, 400);
+
+  // ⑧ 성취 배지
+  const badgesGrid = $('badgesGrid');
+  badgesGrid.innerHTML = '';
+  const allBadges = [
+    { icon:'🎬', name:'영상 완주',  earned: true },
+    { icon:'🃏', name:'카드 마스터', earned: S.correctCount >= FLASHCARDS.length },
+    { icon:'⭐', name:'절반 이상',   earned: S.correctCount >= Math.floor(FLASHCARDS.length/2) },
+    { icon:'⌨️', name:'타자 입문',   earned: S.typingScore >= 10 },
+    { icon:'🔥', name:'콤보 달인',   earned: S.typingStreak >= 3 },
+    { icon:'💬', name:'대화 완료',   earned: true },
+    { icon:'🏆', name:'90점 이상',   earned: total >= 90 },
+    { icon:'💯', name:'퍼펙트',      earned: S.correctCount === FLASHCARDS.length },
+  ];
+  allBadges.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'badge-item' + (b.earned ? ' earned' : '');
+    el.innerHTML = `<span class="badge-icon">${b.icon}</span><span class="badge-name">${b.name}</span>`;
+    badgesGrid.appendChild(el);
+  });
+
+  // ⑨ 타임라인
+  $('tlVideo').textContent  = `"${vidName}" 영상으로 파닉스 소리를 배웠어요!`;
+  $('tlFlash').textContent  = `알파벳 카드 ${FLASHCARDS.length}장 중 ${S.correctCount}장을 맞혔어요!`;
+  $('tlTyping').textContent = `단어 ${S.typingIndex}개를 타이핑하며 철자를 연습했어요!`;
+  $('tlCoach').textContent  = `${char.name}과 오늘 배운 내용을 대화로 복습했어요!`;
+
+  // ⑩ 선생님 코멘트 (성향별)
+  $('charTeacherName').textContent = char.name;
+  let comment = '';
+  if(p.includes('장난기'))
+    comment = `${n} 어린이는 오늘 활발하고 즐겁게 학습했어요! 플래시카드 ${S.correctCount}개를 맞히며 뛰어난 기억력을 보여줬어요. 게임처럼 재미있게 배우는 걸 좋아하니까 다음엔 타자 게임 점수에 도전해봐요! 🎮`;
+  else if(p.includes('수줍음'))
+    comment = `${n} 어린이는 오늘 차분하게 집중하며 정말 잘했어요 💕 플래시카드 ${S.correctCount}개를 맞히며 실력을 보여줬어요. 부끄러워해도 괜찮아요 — 조금씩 자신감이 자라고 있는 게 느껴져요! 꾸준히 응원해 주세요!`;
+  else if(p.includes('지기'))
+    comment = `${n} 어린이는 오늘 뛰어난 집중력으로 학습에 임했어요! 🏆 타자 게임에서 ${S.typingScore}점을 기록하며 도전 정신을 보여줬어요. 다음엔 더 높은 점수에 도전해보면 어떨까요?`;
+  else if(p.includes('칭찬'))
+    comment = `${n} 어린이는 오늘 정말 열심히 했어요! ✨ 플래시카드 ${S.correctCount}개를 정확하게 맞혔고, 선생님과의 대화도 적극적으로 참여했어요. 칭찬을 듬뿍 받을 자격이 있어요! 오늘도 최고예요! 🌟`;
+  else
+    comment = `${n} 어린이가 오늘 파닉스 학습 1사이클을 완주했어요! 📚 플래시카드 ${S.correctCount}개를 맞히고, 영상도 집중해서 시청했어요. 꾸준한 반복 학습이 영어 실력의 지름길이에요. 내일도 함께해요!`;
+  $('teacherComment').textContent = comment;
+
+  // ⑪ 다음 추천 학습
+  const nextArr = [
+    'A, B, C 소리를 복습하고 D, E, F 소리를 배워봐요!',
+    '오늘 배운 단어들로 짧은 문장 만들기에 도전해봐요!',
+    '파닉스 블렌딩(두 소리 합치기)을 연습해봐요! 예: c+at = cat',
+    'CVC 패턴 단어(자음+모음+자음)를 집중적으로 연습해봐요!',
+    '오늘 틀린 플래시카드 단어를 소리 내어 3번씩 읽어봐요!'
+  ];
+  $('nextLesson').textContent = rnd(nextArr);
+
+  // ⑫ 크레딧 잔여
+  $('remainCredits').textContent = S.credits.toLocaleString();
+}
+
+// ── 공유 기능 ───────────────────────────────
+function copyReport(){
+  const n = S.childName || '어린이';
+  const char = S.selectedChar || CHARACTERS[0];
+  const flashPct = Math.round(S.correctCount / FLASHCARDS.length * 100);
+  const total = Math.min(25 + Math.round(S.correctCount/FLASHCARDS.length*35) + Math.min(Math.round(S.typingScore/100*25),25) + 15, 100);
+  const text =
+    `📋 PhonicsPlay 학습 리포트\n` +
+    `━━━━━━━━━━━━━━━━\n` +
+    `👦 아이: ${n}\n` +
+    `🎓 선생님: ${char.name}\n` +
+    `📺 파닉스 영상: 완료\n` +
+    `🃏 플래시카드: ${S.correctCount}/${FLASHCARDS.length} (${flashPct}%)\n` +
+    `⌨️ 타자 점수: ${S.typingScore}점\n` +
+    `🏆 종합 점수: ${total}점\n` +
+    `━━━━━━━━━━━━━━━━\n` +
+    `✨ PhonicsPlay — 아이 맞춤형 파닉스 학습`;
+  navigator.clipboard.writeText(text).then(() => {
+    const t = $('copiedToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }).catch(() => alert('복사 기능을 지원하지 않는 브라우저예요.'));
+}
+
+function shareKakao(){
+  const n = S.childName || '어린이';
+  const flashPct = Math.round(S.correctCount / FLASHCARDS.length * 100);
+  alert(`📲 카카오톡 공유\n\n"${n}" 어린이의 오늘 파닉스 학습 결과:\n플래시카드 정답률 ${flashPct}%\n타자 점수 ${S.typingScore}점\n\n실제 서비스에서는 카카오톡 SDK 연동 후 친구에게 전송됩니다!`);
+}
+
+function printReport(){
+  window.print();
+}
+
+// ═══════════════════════════════════════════
+// RESTART
+// ═══════════════════════════════════════════
+function restartSession(){
+  Object.assign(S,{currentStep:0,completedSteps:[],cardIndex:0,cardFlipped:false,correctCount:0,
+    typingIndex:0,typingScore:0,typingStreak:0,coachStep:0,videoIndex:0,selectedChar:null});
+  switchMode('kid');
+  document.querySelectorAll('.kid-section').forEach(e=>e.classList.add('hidden'));
+  buildCharGrid();show('charSelectSection');
+  $('coachChat').innerHTML='';
+  document.querySelectorAll('.step-dot').forEach(d=>d.classList.remove('active','done'));
+  document.querySelectorAll('.step-content').forEach(c=>c.classList.remove('active'));
+  if($('stepVideo'))$('stepVideo').classList.add('active');
+  if($('stepsNav'))$('stepsNav').querySelector('[data-step="0"]')?.classList.add('active');
+  resetFlashcards();resetTyping();
+}
+</script>
+</body>
+</html>
